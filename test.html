@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Test - Script Load Check</title>
+    <style>
+        body { font-family: Arial; padding: 30px; background: #f0f4ff; }
+        .ok { color: green; font-weight: bold; }
+        .err { color: red; font-weight: bold; }
+        pre { background: #111; color: #0f0; padding: 15px; border-radius: 8px; font-size: 13px; max-height: 400px; overflow: auto; }
+        button { padding: 10px 20px; background: #4f46e5; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 15px; margin: 5px; }
+    </style>
+</head>
+<body>
+    <h2>🔍 Expense Tracker — Diagnostic Test</h2>
+    <div id="status">Checking script load...</div>
+    <div id="results"></div>
+    <br>
+    <button onclick="testLogin()">▶ Test Login Function</button>
+    <button onclick="testRegister()">▶ Test Register Function</button>
+    <button onclick="window.location.href='index.html'">🚀 Open Main App</button>
+    <pre id="log"></pre>
+
+    <script src="script.js"></script>
+    <script>
+        const log = document.getElementById('log');
+        const results = document.getElementById('results');
+
+        function addLog(msg, isErr) {
+            log.textContent += (isErr ? '❌ ' : '✅ ') + msg + '\n';
+        }
+
+        window.onerror = function(msg, src, line, col, err) {
+            addLog('JS ERROR on line ' + line + ': ' + msg, true);
+            document.getElementById('status').innerHTML = '<span class="err">❌ Script has an error — see log below</span>';
+            return false;
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                // Check key functions
+                const fns = ['handleLogin','handleRegister','loadUsers','hashPasswordSimple','showRegister','showLogin','enterApplication'];
+                fns.forEach(fn => {
+                    if (typeof window[fn] === 'function') {
+                        addLog(fn + '() — EXISTS', false);
+                    } else {
+                        addLog(fn + '() — MISSING!', true);
+                    }
+                });
+
+                // Check users loaded
+                addLog('users array length: ' + users.length, users.length === 0);
+
+                if (users.length > 0) {
+                    addLog('Demo user: ' + users[0].email, false);
+                    addLog('Has .password field: ' + !!users[0].password, !users[0].password);
+                    addLog('Has .passwordHash field: ' + !!users[0].passwordHash, !users[0].passwordHash);
+                }
+
+                document.getElementById('status').innerHTML = '<span class="ok">✅ Script loaded OK</span>';
+            } catch(e) {
+                addLog('Setup error: ' + e.message, true);
+                document.getElementById('status').innerHTML = '<span class="err">❌ Error during setup</span>';
+            }
+        });
+
+        function testLogin() {
+            try {
+                // Inject fake form fields
+                ['loginEmail','loginPassword','rememberMe','loginError','loginSuccessMsg'].forEach(id => {
+                    if (!document.getElementById(id)) {
+                        const el = document.createElement(id === 'rememberMe' ? 'input' : 'input');
+                        el.id = id;
+                        if (id === 'rememberMe') el.type = 'checkbox';
+                        el.value = id === 'loginEmail' ? 'admin@tracker.com' : id === 'loginPassword' ? 'password123' : '';
+                        document.body.appendChild(el);
+                    }
+                });
+                // Override startOtpVerification so it doesn't crash
+                window._origOtp = window.startOtpVerification;
+                window.startOtpVerification = function(data) {
+                    addLog('startOtpVerification called! type=' + data.type + ' user=' + data.user.email, false);
+                    addLog('✅✅ LOGIN WORKS CORRECTLY!', false);
+                    window.startOtpVerification = window._origOtp;
+                };
+                document.getElementById('loginEmail').value = 'admin@tracker.com';
+                document.getElementById('loginPassword').value = 'password123';
+                handleLogin();
+                const err = document.getElementById('loginError').textContent;
+                if (err) addLog('Login error shown: ' + err, true);
+            } catch(e) {
+                addLog('testLogin threw: ' + e.message, true);
+            }
+        }
+
+        function testRegister() {
+            try {
+                ['regName','regEmail','regPassword','regConfirmPassword','registerError','registerSuccessMsg'].forEach(id => {
+                    if (!document.getElementById(id)) {
+                        const el = document.createElement('input');
+                        el.id = id;
+                        document.body.appendChild(el);
+                    }
+                });
+                window._origOtp = window.startOtpVerification;
+                window.startOtpVerification = function(data) {
+                    addLog('startOtpVerification called! type=' + data.type + ' email=' + data.user.email, false);
+                    addLog('✅✅ REGISTER WORKS CORRECTLY!', false);
+                    window.startOtpVerification = window._origOtp;
+                };
+                document.getElementById('regName').value = 'Test User';
+                document.getElementById('regEmail').value = 'test' + Date.now() + '@example.com';
+                document.getElementById('regPassword').value = 'test123';
+                document.getElementById('regConfirmPassword').value = 'test123';
+                handleRegister();
+                const err = document.getElementById('registerError').textContent;
+                if (err) addLog('Register error shown: ' + err, true);
+            } catch(e) {
+                addLog('testRegister threw: ' + e.message, true);
+            }
+        }
+    </script>
+</body>
+</html>

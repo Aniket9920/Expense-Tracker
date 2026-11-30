@@ -1,0 +1,1730 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expense Tracker â€” by Aniket Verma</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+/* ===== CSS VARIABLES ===== */
+:root {
+  --bg: #f0f4ff;
+  --bg2: #ffffff;
+  --card: #ffffff;
+  --sidebar-bg: #1e293b;
+  --sidebar-text: #e2e8f0;
+  --sidebar-active: #3b82f6;
+  --text: #1e293b;
+  --text2: #64748b;
+  --border: #e2e8f0;
+  --blue: #3b82f6;
+  --blue-dark: #2563eb;
+  --green: #10b981;
+  --red: #ef4444;
+  --yellow: #f59e0b;
+  --purple: #8b5cf6;
+  --shadow: 0 4px 24px rgba(0,0,0,0.08);
+  --radius: 14px;
+  --radius-sm: 8px;
+  --transition: all 0.2s ease;
+}
+[data-theme="dark"] {
+  --bg: #0f172a;
+  --bg2: #1e293b;
+  --card: #1e293b;
+  --text: #f1f5f9;
+  --text2: #94a3b8;
+  --border: #334155;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+[data-theme="dark"] .sidebar{background:#0b0f1a;border-right:1px solid #1e293b;}
+[data-theme="dark"] .sidebar-logo{border-bottom:1px solid rgba(255,255,255,.08);}
+[data-theme="dark"] .sidebar-logo h2{color:#f1f5f9;}
+[data-theme="dark"] .sidebar-logo span{color:#475569;}
+[data-theme="dark"] .nav-item{color:#cbd5e1;}
+[data-theme="dark"] .nav-item:hover{background:rgba(255,255,255,.07);color:#f1f5f9;}
+[data-theme="dark"] .sidebar-footer{border-top:1px solid rgba(255,255,255,.08);}
+[data-theme="dark"] .user-info-box{background:rgba(255,255,255,.05);border:none;}
+[data-theme="dark"] .user-name{color:#f1f5f9;}
+[data-theme="dark"] .user-email{color:#475569;}
+[data-theme="dark"] .theme-btn{background:rgba(255,255,255,.07);color:#cbd5e1;border:none;}
+[data-theme="dark"] .theme-btn:hover{background:rgba(255,255,255,.12);color:#fff;}
+[data-theme="dark"] .logout-btn{background:rgba(239,68,68,.15);color:#f87171;border:none;}
+[data-theme="dark"] .logout-btn:hover{background:rgba(239,68,68,.25);}
+[data-theme="dark"] .top-bar{background:#1e293b;border-bottom:1px solid #334155;}
+[data-theme="dark"] .auth-box{background:#1e293b;border:1px solid #334155;}
+[data-theme="dark"] .auth-logo h1{color:#f1f5f9;}
+[data-theme="dark"] .auth-tabs{background:#0f172a;}
+[data-theme="dark"] .form-group label{color:#94a3b8;}
+[data-theme="dark"] .form-group input{background:#0f172a;border:1px solid #334155;color:#f1f5f9;}
+[data-theme="dark"] .demo-hint{background:#0f172a;color:#94a3b8;}
+[data-theme="dark"] .demo-hint strong{color:#60a5fa;}
+
+/* ===== RESET ===== */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{font-size:15px;scroll-behavior:smooth;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background .25s,color .25s;}
+input,select,textarea,button{font-family:inherit;font-size:inherit;}
+button{cursor:pointer;border:none;outline:none;}
+a{text-decoration:none;}
+.hidden{display:none!important;}
+
+/* ===== AUTH SCREEN ===== */
+#authScreen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#eff6ff 0%,#f0f9ff 50%,#f5f3ff 100%);z-index:9999;padding:1rem;}
+.auth-box{background:#ffffff;border:1px solid #e2e8f0;border-radius:20px;padding:2.5rem 2rem;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,0.1);}
+.auth-logo{text-align:center;margin-bottom:1.5rem;}
+.auth-logo .logo-icon{font-size:3rem;display:block;margin-bottom:.5rem;}
+.auth-logo h1{color:#1e293b;font-size:1.6rem;font-weight:700;}
+.auth-logo p{color:#64748b;font-size:.85rem;margin-top:.25rem;}
+.auth-tabs{display:flex;gap:.5rem;margin-bottom:1.5rem;background:#f1f5f9;border-radius:10px;padding:4px;}
+.auth-tab{flex:1;padding:.6rem;border-radius:8px;background:transparent;color:#64748b;font-weight:600;font-size:.9rem;transition:var(--transition);}
+.auth-tab.active{background:#3b82f6;color:#fff;}
+.form-group{margin-bottom:1rem;}
+.form-group label{display:block;color:#475569;font-size:.82rem;font-weight:600;margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.04em;}
+.form-group input{width:100%;padding:.75rem 1rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;color:#1e293b;font-size:.95rem;transition:var(--transition);}
+.form-group input:focus{outline:none;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.15);background:#fff;}
+.pw-wrap{position:relative;}
+.pw-wrap input{padding-right:3rem;}
+.pw-toggle{position:absolute;right:.75rem;top:50%;transform:translateY(-50%);background:none;color:#94a3b8;font-size:1.1rem;padding:0;line-height:1;}
+.auth-btn{width:100%;padding:.85rem;background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;border-radius:10px;font-weight:700;font-size:1rem;margin-top:.5rem;transition:var(--transition);}
+.auth-btn:hover{background:linear-gradient(135deg,#2563eb,#1d4ed8);transform:translateY(-1px);box-shadow:0 6px 20px rgba(59,130,246,.35);}
+.auth-msg{text-align:center;font-size:.85rem;margin-top:.75rem;min-height:1.2rem;}
+.auth-msg.error{color:#ef4444;}
+.auth-msg.success{color:#10b981;}
+.demo-hint{text-align:center;color:#64748b;font-size:.78rem;margin-top:.75rem;padding:.5rem;background:#f1f5f9;border-radius:8px;}
+.demo-hint strong{color:#2563eb;}
+
+/* ===== APP LAYOUT ===== */
+#app{display:flex;min-height:100vh;}
+.sidebar{width:260px;min-width:260px;background:#ffffff;border-right:1px solid #e2e8f0;display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;transition:var(--transition);box-shadow:2px 0 12px rgba(0,0,0,0.06);}
+.sidebar-logo{padding:1.5rem 1.25rem 1rem;border-bottom:1px solid #e2e8f0;}
+.sidebar-logo .logo-row{display:flex;align-items:center;gap:.75rem;}
+.sidebar-logo .logo-icon{font-size:2rem;}
+.sidebar-logo h2{color:#1e293b;font-size:1.1rem;font-weight:700;line-height:1.2;}
+.sidebar-logo span{color:#94a3b8;font-size:.72rem;}
+.sidebar-nav{flex:1;padding:1rem .75rem;overflow-y:auto;}
+.nav-item{display:flex;align-items:center;gap:.75rem;width:100%;padding:.75rem 1rem;border-radius:10px;color:#475569;font-size:.9rem;font-weight:500;background:transparent;text-align:left;transition:var(--transition);margin-bottom:.2rem;}
+.nav-item:hover{background:#f1f5f9;color:#1e293b;}
+.nav-item.active{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;font-weight:700;box-shadow:0 4px 12px rgba(59,130,246,.3);}
+.nav-icon{font-size:1.1rem;width:1.4rem;text-align:center;}
+.sidebar-footer{padding:1rem;border-top:1px solid #e2e8f0;}
+.user-info-box{display:flex;align-items:center;gap:.7rem;padding:.6rem;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;margin-bottom:.75rem;}
+.user-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#8b5cf6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.9rem;flex-shrink:0;}
+.user-name{color:#1e293b;font-size:.85rem;font-weight:600;}
+.user-email{color:#94a3b8;font-size:.72rem;}
+.theme-btn,.logout-btn{width:100%;padding:.6rem;border-radius:10px;font-size:.85rem;font-weight:600;transition:var(--transition);margin-bottom:.4rem;}
+.theme-btn{background:#f1f5f9;color:#475569;border:1px solid #e2e8f0;}
+.theme-btn:hover{background:#e2e8f0;color:#1e293b;}
+.logout-btn{background:#fef2f2;color:#ef4444;border:1px solid #fecaca;}
+.logout-btn:hover{background:#fee2e2;}
+
+.main{flex:1;margin-left:260px;min-height:100vh;display:flex;flex-direction:column;}
+.top-bar{background:var(--bg2);border-bottom:1px solid var(--border);padding:.85rem 1.5rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+.top-bar h2{font-size:1.1rem;font-weight:700;color:var(--text);}
+.hamburger{display:none;background:none;color:var(--text);font-size:1.4rem;}
+.content{padding:1.5rem;flex:1;}
+
+/* ===== SECTION ===== */
+.section{display:none;}
+.section.active{display:block;}
+
+/* ===== CARDS ===== */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.25rem;}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:.75rem;}
+.section-header h1{font-size:1.4rem;font-weight:700;}
+.section-header p{color:var(--text2);font-size:.85rem;margin-top:.2rem;}
+
+/* ===== STAT CARDS ===== */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:1rem;margin-bottom:1.25rem;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.25rem;box-shadow:var(--shadow);}
+.stat-label{color:var(--text2);font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:.5rem;}
+.stat-value{font-size:1.5rem;font-weight:800;}
+.stat-sub{color:var(--text2);font-size:.78rem;margin-top:.25rem;}
+.stat-blue{border-left:4px solid var(--blue);}
+.stat-green{border-left:4px solid var(--green);}
+.stat-red{border-left:4px solid var(--red);}
+.stat-yellow{border-left:4px solid var(--yellow);}
+.stat-purple{border-left:4px solid var(--purple);}
+
+/* ===== BUTTONS ===== */
+.btn{padding:.55rem 1.1rem;border-radius:var(--radius-sm);font-weight:600;font-size:.85rem;transition:var(--transition);display:inline-flex;align-items:center;gap:.4rem;}
+.btn-primary{background:var(--blue);color:#fff;}
+.btn-primary:hover{background:var(--blue-dark);transform:translateY(-1px);}
+.btn-success{background:var(--green);color:#fff;}
+.btn-danger{background:var(--red);color:#fff;}
+.btn-secondary{background:var(--bg);border:1px solid var(--border);color:var(--text);}
+.btn-sm{padding:.35rem .75rem;font-size:.8rem;}
+
+/* ===== BUDGET BAR ===== */
+.budget-bar-wrap{background:var(--border);border-radius:99px;height:12px;margin:.75rem 0;overflow:hidden;}
+.budget-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green),var(--blue));transition:width .5s ease;}
+
+/* ===== TABLE ===== */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:.85rem;}
+thead th{background:var(--bg);color:var(--text2);font-weight:700;padding:.75rem 1rem;text-align:left;border-bottom:2px solid var(--border);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;}
+tbody tr{border-bottom:1px solid var(--border);transition:var(--transition);}
+tbody tr:hover{background:var(--bg);}
+td{padding:.75rem 1rem;vertical-align:middle;}
+.empty-row td{text-align:center;color:var(--text2);padding:2.5rem;font-size:.9rem;}
+
+/* ===== FILTERS ===== */
+.filters-row{display:flex;flex-wrap:wrap;gap:.75rem;margin-bottom:1rem;align-items:flex-end;}
+.filter-group{display:flex;flex-direction:column;gap:.3rem;}
+.filter-group label{font-size:.75rem;font-weight:600;color:var(--text2);text-transform:uppercase;}
+.filter-group input,.filter-group select{padding:.5rem .75rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card);color:var(--text);font-size:.85rem;}
+.filter-group input:focus,.filter-group select:focus{outline:none;border-color:var(--blue);}
+
+/* ===== MODAL ===== */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;display:flex;align-items:center;justify-content:center;padding:1rem;}
+.modal-box{background:var(--card);border-radius:var(--radius);width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3);}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);}
+.modal-header h3{font-size:1.1rem;font-weight:700;}
+.modal-close{background:none;color:var(--text2);font-size:1.3rem;line-height:1;padding:.2rem;}
+.modal-close:hover{color:var(--red);}
+.modal-body{padding:1.5rem;}
+.modal-footer{padding:1rem 1.5rem;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:.75rem;}
+.fm-group{margin-bottom:1rem;}
+.fm-group label{display:block;font-size:.8rem;font-weight:600;color:var(--text2);margin-bottom:.35rem;text-transform:uppercase;}
+.fm-group input,.fm-group select,.fm-group textarea{width:100%;padding:.65rem .9rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);font-size:.9rem;transition:var(--transition);}
+.fm-group input:focus,.fm-group select:focus,.fm-group textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,130,246,.15);}
+.fm-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+
+/* ===== BADGE ===== */
+.badge{display:inline-block;padding:.2rem .6rem;border-radius:99px;font-size:.72rem;font-weight:700;}
+.badge-blue{background:rgba(59,130,246,.15);color:#3b82f6;}
+.badge-green{background:rgba(16,185,129,.15);color:#10b981;}
+.badge-red{background:rgba(239,68,68,.15);color:#ef4444;}
+.badge-yellow{background:rgba(245,158,11,.15);color:#d97706;}
+
+/* ===== MEMBER / GROUP CARDS ===== */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem;margin-top:1rem;}
+.item-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem;box-shadow:var(--shadow);}
+.item-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem;}
+.item-card-name{font-weight:700;font-size:1rem;}
+.item-card-actions{display:flex;gap:.4rem;}
+.item-card-meta{color:var(--text2);font-size:.8rem;}
+
+/* ===== CHARTS ===== */
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.25rem;}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;box-shadow:var(--shadow);}
+.chart-title{font-weight:700;font-size:.95rem;margin-bottom:1rem;}
+.chart-canvas-wrap{height:200px;position:relative;}
+
+/* ===== RECENT LIST ===== */
+.recent-item{display:flex;align-items:center;gap:.75rem;padding:.7rem 0;border-bottom:1px solid var(--border);}
+.recent-item:last-child{border-bottom:none;}
+.recent-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;background:rgba(59,130,246,.1);}
+.recent-desc{flex:1;min-width:0;}
+.recent-title{font-weight:600;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.recent-sub{color:var(--text2);font-size:.75rem;margin-top:.1rem;}
+.recent-amt{font-weight:700;font-size:.95rem;color:var(--red);}
+
+/* ===== SPLIT TABS ===== */
+.split-tabs{display:flex;gap:.5rem;margin-bottom:1rem;}
+.split-tab{flex:1;padding:.5rem;border-radius:8px;background:var(--bg);border:1px solid var(--border);color:var(--text2);font-size:.85rem;font-weight:600;}
+.split-tab.active{background:var(--blue);color:#fff;border-color:var(--blue);}
+.split-members-list .split-member-row{display:flex;align-items:center;gap:.75rem;padding:.4rem 0;}
+.split-member-row input[type=checkbox]{width:16px;height:16px;cursor:pointer;}
+.split-member-row .split-amt-input{width:100px;padding:.3rem .5rem;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);}
+
+/* ===== BUDGET SECTION ===== */
+.budget-row{display:flex;align-items:center;justify-content:space-between;padding:.75rem 0;border-bottom:1px solid var(--border);}
+.budget-row:last-child{border-bottom:none;}
+
+/* ===== SETTINGS ===== */
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:1rem 0;border-bottom:1px solid var(--border);}
+.settings-label{font-weight:600;}
+.settings-sub{color:var(--text2);font-size:.82rem;margin-top:.2rem;}
+
+/* ===== FOOTER ===== */
+.app-footer{text-align:center;padding:1rem;color:var(--text2);font-size:.8rem;border-top:1px solid var(--border);margin-top:auto;}
+
+/* ===== INSIGHTS ===== */
+.insight-item{display:flex;align-items:flex-start;gap:.75rem;padding:.6rem 0;border-bottom:1px solid var(--border);}
+.insight-item:last-child{border-bottom:none;}
+.insight-icon{font-size:1.2rem;margin-top:.1rem;}
+.insight-text{font-size:.85rem;line-height:1.4;}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-left:0;}
+  .hamburger{display:block;}
+  .charts-row{grid-template-columns:1fr;}
+  .fm-row{grid-template-columns:1fr;}
+  .stats-grid{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:480px){
+  .stats-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== AUTH SCREEN ==================== -->
+<div id="authScreen">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <span class="logo-icon">ðŸ’°</span>
+      <h1>Expense Tracker</h1>
+      <p>Personal Finance & Group Split Manager</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">ðŸ” Login</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')">ðŸ“ Register</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="loginForm">
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="loginEmail" placeholder="admin@tracker.com" autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="loginPassword" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" autocomplete="current-password">
+          <button class="pw-toggle" onclick="togglePw('loginPassword',this)">ðŸ‘ï¸</button>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;">
+        <label style="display:flex;align-items:center;gap:.4rem;color:#94a3b8;font-size:.82rem;cursor:pointer;">
+          <input type="checkbox" id="rememberMe" checked> Remember Me
+        </label>
+      </div>
+      <button class="auth-btn" onclick="doLogin()">ðŸ”“ Login</button>
+      <div class="auth-msg error" id="loginMsg"></div>
+      <div class="demo-hint">ðŸ’¡ Demo: <strong>admin@tracker.com</strong> / <strong>password123</strong></div>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="registerForm" class="hidden">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="regName" placeholder="e.g. Aniket Verma">
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="regEmail" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label>Password (min 6 chars)</label>
+        <div class="pw-wrap">
+          <input type="password" id="regPassword" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢">
+          <button class="pw-toggle" onclick="togglePw('regPassword',this)">ðŸ‘ï¸</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Confirm Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="regConfirm" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢">
+          <button class="pw-toggle" onclick="togglePw('regConfirm',this)">ðŸ‘ï¸</button>
+        </div>
+      </div>
+      <button class="auth-btn" onclick="doRegister()">ðŸ“ Create Account</button>
+      <div class="auth-msg" id="regMsg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MAIN APP ==================== -->
+<div id="app" class="hidden">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-row">
+        <span class="logo-icon">ðŸ’°</span>
+        <div>
+          <h2>Expense Tracker</h2>
+          <span>Pro v3.0</span>
+        </div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-sec="dashboard" onclick="goTo('dashboard')"><span class="nav-icon">ðŸ“Š</span> Dashboard</button>
+      <button class="nav-item" data-sec="transactions" onclick="goTo('transactions')"><span class="nav-icon">ðŸ’³</span> Transactions</button>
+      <button class="nav-item" data-sec="members" onclick="goTo('members')"><span class="nav-icon">ðŸ‘¤</span> Members</button>
+      <button class="nav-item" data-sec="groups" onclick="goTo('groups')"><span class="nav-icon">ðŸ‘¥</span> Groups & Splits</button>
+      <button class="nav-item" data-sec="budgets" onclick="goTo('budgets')"><span class="nav-icon">ðŸŽ¯</span> Budgets</button>
+      <button class="nav-item" data-sec="reports" onclick="goTo('reports')"><span class="nav-icon">ðŸ“ˆ</span> Reports</button>
+      <button class="nav-item" data-sec="settings" onclick="goTo('settings')"><span class="nav-icon">âš™ï¸</span> Settings</button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info-box">
+        <div class="user-avatar" id="userAvatar">A</div>
+        <div>
+          <div class="user-name" id="userNameDisp">User</div>
+          <div class="user-email" id="userEmailDisp">user@email.com</div>
+        </div>
+      </div>
+      <button class="theme-btn" onclick="toggleTheme()">ðŸŒ“ Toggle Theme</button>
+      <button class="logout-btn" onclick="doLogout()">ðŸšª Logout</button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+    <header class="top-bar">
+      <button class="hamburger" onclick="toggleSidebar()">â˜°</button>
+      <h2 id="pageTitle">ðŸ“Š Dashboard</h2>
+      <div>
+        <button class="btn btn-primary" onclick="openExpModal()">âž• Add Expense</button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ===== DASHBOARD ===== -->
+      <section id="sec-dashboard" class="section active">
+        <div class="stats-grid">
+          <div class="stat-card stat-blue">
+            <div class="stat-label">ðŸ’¸ Total Expenses</div>
+            <div class="stat-value" id="d-total">â‚¹0</div>
+            <div class="stat-sub" id="d-total-sub">0 transactions</div>
+          </div>
+          <div class="stat-card stat-yellow">
+            <div class="stat-label">ðŸŽ¯ Monthly Budget</div>
+            <div class="stat-value" id="d-budget">â‚¹0</div>
+            <div class="stat-sub"><button class="btn btn-sm btn-secondary" onclick="goTo('budgets')">Set Budget</button></div>
+          </div>
+          <div class="stat-card stat-green">
+            <div class="stat-label">ðŸ’° Remaining</div>
+            <div class="stat-value" id="d-remain">â‚¹0</div>
+            <div class="stat-sub" id="d-remain-sub">Budget not set</div>
+          </div>
+          <div class="stat-card stat-purple">
+            <div class="stat-label">ðŸ“… Today's Spending</div>
+            <div class="stat-value" id="d-today">â‚¹0</div>
+            <div class="stat-sub" id="d-today-sub">0 transactions</div>
+          </div>
+          <div class="stat-card stat-red">
+            <div class="stat-label">ðŸ† Top Category</div>
+            <div class="stat-value" style="font-size:1rem;" id="d-top-cat">â€”</div>
+            <div class="stat-sub" id="d-top-cat-sub">No data</div>
+          </div>
+          <div class="stat-card stat-blue">
+            <div class="stat-label">ðŸ‘¤ Top Spender</div>
+            <div class="stat-value" style="font-size:1rem;" id="d-top-mem">â€”</div>
+            <div class="stat-sub" id="d-top-mem-sub">No data</div>
+          </div>
+        </div>
+
+        <!-- Budget Bar -->
+        <div class="card" style="margin-bottom:1.25rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;">
+            <strong>Monthly Budget Utilization</strong>
+            <span class="badge badge-blue" id="d-budget-pct">0% Used</span>
+          </div>
+          <div class="budget-bar-wrap"><div class="budget-bar-fill" id="d-budget-bar" style="width:0%;"></div></div>
+          <div style="color:var(--text2);font-size:.82rem;" id="d-budget-status">No budget set for this month.</div>
+        </div>
+
+        <div class="charts-row">
+          <div class="chart-card">
+            <div class="chart-title">ðŸ“ˆ Spending Trend</div>
+            <div class="chart-canvas-wrap"><canvas id="trendChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">ðŸ© Category Breakdown</div>
+            <div class="chart-canvas-wrap"><canvas id="categoryChart"></canvas></div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;">
+              <strong>ðŸ• Recent Transactions</strong>
+              <button class="btn btn-sm btn-secondary" onclick="goTo('transactions')">View All</button>
+            </div>
+            <div id="d-recent">
+              <p style="color:var(--text2);text-align:center;padding:1rem;">No expenses yet.</p>
+            </div>
+          </div>
+          <div class="card">
+            <strong>ðŸ’¡ Smart Insights</strong>
+            <div id="d-insights" style="margin-top:.75rem;">
+              <p style="color:var(--text2);font-size:.85rem;">Add expenses to see insights.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TRANSACTIONS ===== -->
+      <section id="sec-transactions" class="section">
+        <div class="section-header">
+          <div><h1>ðŸ’³ Transactions</h1><p>All your personal & group expenses</p></div>
+          <button class="btn btn-primary" onclick="openExpModal()">âž• Add Expense</button>
+        </div>
+
+        <div class="card" style="margin-bottom:1rem;">
+          <div class="filters-row">
+            <div class="filter-group">
+              <label>ðŸ” Search</label>
+              <input type="text" id="f-search" placeholder="Search..." oninput="renderTxTable()">
+            </div>
+            <div class="filter-group">
+              <label>ðŸ“‚ Category</label>
+              <select id="f-cat" onchange="renderTxTable()">
+                <option value="">All Categories</option>
+                <option>Food</option><option>Groceries</option><option>Rent</option><option>Travel</option>
+                <option>Fuel</option><option>Transport</option><option>Shopping</option><option>Bills</option>
+                <option>Entertainment</option><option>Health</option><option>Education</option>
+                <option>Investment</option><option>EMI</option><option>Fitness</option>
+                <option>PersonalCare</option><option>Electronics</option><option>Insurance</option>
+                <option>Gifts</option><option>Pets</option><option>Other</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label>ðŸ‘¥ Group</label>
+              <select id="f-group" onchange="renderTxTable()"><option value="">All Groups</option></select>
+            </div>
+            <div class="filter-group">
+              <label>ðŸ‘¤ Member</label>
+              <select id="f-member" onchange="renderTxTable()"><option value="">All Members</option></select>
+            </div>
+            <div class="filter-group">
+              <label>ðŸ“… From</label>
+              <input type="date" id="f-from" onchange="renderTxTable()">
+            </div>
+            <div class="filter-group">
+              <label>ðŸ“… To</label>
+              <input type="date" id="f-to" onchange="renderTxTable()">
+            </div>
+            <div class="filter-group">
+              <label>â†•ï¸ Sort</label>
+              <select id="f-sort" onchange="renderTxTable()">
+                <option value="date-desc">Date (Newest)</option>
+                <option value="date-asc">Date (Oldest)</option>
+                <option value="amount-desc">Amount (High)</option>
+                <option value="amount-asc">Amount (Low)</option>
+              </select>
+            </div>
+            <div class="filter-group" style="justify-content:flex-end;">
+              <label>&nbsp;</label>
+              <button class="btn btn-secondary" onclick="clearFilters()">ðŸ”„ Clear</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem;">
+            <span id="tx-count" style="color:var(--text2);font-size:.82rem;align-self:center;"></span>
+            <button class="btn btn-sm btn-secondary" onclick="exportCSV()">ðŸ“¥ Export CSV</button>
+            <button class="btn btn-sm btn-secondary" onclick="window.print()">ðŸ–¨ï¸ Print</button>
+          </div>
+        </div>
+
+        <div class="card table-wrap">
+          <table id="txTable">
+            <thead><tr>
+              <th>Date</th><th>Description</th><th>Category</th><th>Group</th>
+              <th>Paid By</th><th>Amount</th><th>Actions</th>
+            </tr></thead>
+            <tbody id="txBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== MEMBERS ===== -->
+      <section id="sec-members" class="section">
+        <div class="section-header">
+          <div><h1>ðŸ‘¤ Members</h1><p>Manage people in your expense circles</p></div>
+          <button class="btn btn-primary" onclick="openMemberModal()">âž• Add Member</button>
+        </div>
+        <div class="cards-grid" id="membersGrid"></div>
+        <p id="membersEmpty" class="hidden" style="text-align:center;color:var(--text2);padding:2rem;">No members yet. Add one to start splitting!</p>
+      </section>
+
+      <!-- ===== GROUPS ===== -->
+      <section id="sec-groups" class="section">
+        <div class="section-header">
+          <div><h1>ðŸ‘¥ Groups & Splits</h1><p>Group expenses, splits & settlements</p></div>
+          <div style="display:flex;gap:.5rem;">
+            <button class="btn btn-primary" onclick="openGroupModal()">âž• Create Group</button>
+            <button class="btn btn-secondary" onclick="openSettleModal()">âš¡ Settle Up</button>
+          </div>
+        </div>
+        <div class="cards-grid" id="groupsGrid"></div>
+        <p id="groupsEmpty" class="hidden" style="text-align:center;color:var(--text2);padding:2rem;">No groups yet. Create one!</p>
+        <div class="card" style="margin-top:1.5rem;">
+          <strong>ðŸ“œ Settlement History</strong>
+          <div id="settlementList" style="margin-top:.75rem;"></div>
+        </div>
+      </section>
+
+      <!-- ===== BUDGETS ===== -->
+      <section id="sec-budgets" class="section">
+        <div class="section-header">
+          <div><h1>ðŸŽ¯ Budgets & Recurring</h1><p>Set limits and automate recurring expenses</p></div>
+          <button class="btn btn-primary" onclick="openBudgetModal()">âœï¸ Set Monthly Budget</button>
+        </div>
+        <div class="card" style="margin-bottom:1.25rem;">
+          <strong>Monthly Budgets</strong>
+          <div id="budgetsList" style="margin-top:.75rem;"></div>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;">
+            <strong>ðŸ” Recurring Expenses</strong>
+            <button class="btn btn-sm btn-primary" onclick="openRecurringModal()">âž• Add Recurring</button>
+          </div>
+          <div id="recurringList"></div>
+        </div>
+      </section>
+
+      <!-- ===== REPORTS ===== -->
+      <section id="sec-reports" class="section">
+        <div class="section-header">
+          <div><h1>ðŸ“ˆ Reports & Analytics</h1><p>Detailed spending analysis</p></div>
+          <div style="display:flex;gap:.5rem;">
+            <select id="reportPeriod" onchange="renderReports()" style="padding:.5rem;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);">
+              <option value="month">This Month</option>
+              <option value="3months">Last 3 Months</option>
+              <option value="year">This Year</option>
+              <option value="all">All Time</option>
+            </select>
+            <button class="btn btn-secondary" onclick="window.print()">ðŸ–¨ï¸ Print</button>
+          </div>
+        </div>
+        <div class="stats-grid" id="reportStats"></div>
+        <div class="charts-row" style="margin-top:1rem;">
+          <div class="chart-card">
+            <div class="chart-title">ðŸ“Š Category-wise Spending</div>
+            <div class="chart-canvas-wrap"><canvas id="reportCatChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">ðŸ‘¤ Member-wise Spending</div>
+            <div class="chart-canvas-wrap"><canvas id="reportMemChart"></canvas></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:1rem;">
+          <strong>Category Breakdown Table</strong>
+          <div class="table-wrap" style="margin-top:.75rem;">
+            <table><thead><tr><th>Category</th><th>Amount</th><th>% of Total</th><th>Transactions</th></tr></thead>
+            <tbody id="reportCatTable"></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== SETTINGS ===== -->
+      <section id="sec-settings" class="section">
+        <div class="section-header"><h1>âš™ï¸ Settings</h1></div>
+        <div class="card" style="max-width:600px;">
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">ðŸŒ“ Dark / Light Theme</div>
+              <div class="settings-sub">Toggle between light and dark interface</div>
+            </div>
+            <button class="btn btn-secondary" onclick="toggleTheme()">Toggle Theme</button>
+          </div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">ðŸ‘¤ Profile</div>
+              <div class="settings-sub" id="settingsProfile">â€”</div>
+            </div>
+          </div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">ðŸ“¥ Export All Data</div>
+              <div class="settings-sub">Download all your expenses as CSV</div>
+            </div>
+            <button class="btn btn-secondary" onclick="exportCSV(true)">Export CSV</button>
+          </div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">ðŸ—‘ï¸ Clear All Data</div>
+              <div class="settings-sub" style="color:var(--red);">This cannot be undone!</div>
+            </div>
+            <button class="btn btn-danger" onclick="clearAllData()">Clear Data</button>
+          </div>
+          <div class="settings-row" style="border-bottom:none;">
+            <div>
+              <div class="settings-label">ðŸšª Logout</div>
+              <div class="settings-sub">Sign out of your account</div>
+            </div>
+            <button class="btn btn-secondary" onclick="doLogout()">Logout</button>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /content -->
+    <div class="app-footer">Created by: <strong>Aniket Verma</strong> &nbsp;|&nbsp; Expense Tracker Pro v3.0</div>
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ===== EXPENSE MODAL ===== -->
+<div class="modal-overlay hidden" id="expModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="expModalTitle">âž• Add Expense</h3>
+      <button class="modal-close" onclick="closeExpModal()">âœ•</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="expEditId">
+      <div class="fm-row">
+        <div class="fm-group">
+          <label>Description *</label>
+          <input type="text" id="expDesc" placeholder="e.g. Dinner at Dhaba">
+        </div>
+        <div class="fm-group">
+          <label>Amount (â‚¹) *</label>
+          <input type="number" id="expAmt" min="0.01" step="0.01" placeholder="0.00">
+        </div>
+      </div>
+      <div class="fm-row">
+        <div class="fm-group">
+          <label>Category *</label>
+          <select id="expCat">
+            <option value="">Select Category</option>
+            <option>Food</option><option>Groceries</option><option>Rent</option><option>Travel</option>
+            <option>Fuel</option><option>Transport</option><option>Shopping</option><option>Bills</option>
+            <option>Entertainment</option><option>Health</option><option>Education</option>
+            <option>Investment</option><option>EMI</option><option>Fitness</option>
+            <option>PersonalCare</option><option>Electronics</option><option>Insurance</option>
+            <option>Gifts</option><option>Pets</option><option>Other</option>
+          </select>
+        </div>
+        <div class="fm-group">
+          <label>Date *</label>
+          <input type="date" id="expDate">
+        </div>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeExpModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveExpense()">ðŸ’¾ Save Expense</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MEMBER MODAL ===== -->
+<div class="modal-overlay hidden" id="memberModal">
+  <div class="modal-box" style="max-width:420px;">
+    <div class="modal-header">
+      <h3 id="memberModalTitle">ðŸ‘¤ Add Member</h3>
+      <button class="modal-close" onclick="closeMemberModal()">âœ•</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="memberEditId">
+      <div class="fm-group"><label>Full Name *</label><input type="text" id="memberName" placeholder="e.g. Rohit Sharma"></div>
+      <div class="fm-group"><label>Email (optional)</label><input type="email" id="memberEmail" placeholder="rohit@example.com"></div>
+      <div class="fm-group"><label>Phone (optional)</label><input type="text" id="memberPhone" placeholder="+91 98765 43210"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeMemberModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveMember()">ðŸ’¾ Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GROUP MODAL ===== -->
+<div class="modal-overlay hidden" id="groupModal">
+  <div class="modal-box" style="max-width:480px;">
+    <div class="modal-header">
+      <h3 id="groupModalTitle">ðŸ‘¥ Create Group</h3>
+      <button class="modal-close" onclick="closeGroupModal()">âœ•</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="groupEditId">
+      <div class="fm-group"><label>Group Name *</label><input type="text" id="groupName" placeholder="e.g. Hostel Room 104"></div>
+      <div class="fm-group">
+        <label>Category</label>
+        <select id="groupCat">
+          <option>Hostel</option><option>Flatmates</option><option>Trip</option>
+          <option>College</option><option>Project</option><option>Other</option>
+        </select>
+      </div>
+      <div class="fm-group"><label>Description</label><input type="text" id="groupDesc" placeholder="Optional description"></div>
+      <div class="fm-group">
+        <label>Select Members</label>
+        <div id="groupMemberCheckboxes" style="max-height:200px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:.5rem;"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeGroupModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveGroup()">ðŸ’¾ Save Group</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SETTLE MODAL ===== -->
+<div class="modal-overlay hidden" id="settleModal">
+  <div class="modal-box" style="max-width:420px;">
+    <div class="modal-header">
+      <h3>âš¡ Record Settlement</h3>
+      <button class="modal-close" onclick="closeSettleModal()">âœ•</button>
+    </div>
+    <div class="modal-body">
+      <div class="fm-group"><label>Who Paid *</label><select id="settlePayer"></select></div>
+      <div class="fm-group"><label>To (Receiver) *</label><select id="settleReceiver"></select></div>
+      <div class="fm-group"><label>Amount (â‚¹) *</label><input type="number" id="settleAmt" min="0.01" step="0.01" placeholder="0.00"></div>
+      <div class="fm-group"><label>Note</label><input type="text" id="settleNote" placeholder="Optional note"></div>
+      <div class="fm-group"><label>Date</label><input type="date" id="settleDate"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeSettleModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveSettlement()">âœ… Record</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== BUDGET MODAL ===== -->
+<div class="modal-overlay hidden" id="budgetModal">
+  <div class="modal-box" style="max-width:380px;">
+    <div class="modal-header">
+      <h3>ðŸŽ¯ Set Monthly Budget</h3>
+      <button class="modal-close" onclick="closeBudgetModal()">âœ•</button>
+    </div>
+    <div class="modal-body">
+      <div class="fm-group"><label>Month (YYYY-MM)</label><input type="month" id="budgetMonth"></div>
+      <div class="fm-group"><label>Budget Amount (â‚¹) *</label><input type="number" id="budgetAmt" min="1" step="1" placeholder="e.g. 15000"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeBudgetModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveBudget()">ðŸ’¾ Save Budget</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== RECURRING MODAL ===== -->
+<div class="modal-overlay hidden" id="recurringModal">
+  <div class="modal-box" style="max-width:420px;">
+    <div class="modal-header">
+      <h3>ðŸ” Add Recurring Expense</h3>
+      <button class="modal-close" onclick="closeRecurringModal()">âœ•</button>
+    </div>
+    <div class="modal-body">
+      <div class="fm-group"><label>Title *</label><input type="text" id="recTitle" placeholder="e.g. Netflix Subscription"></div>
+      <div class="fm-group"><label>Amount (â‚¹) *</label><input type="number" id="recAmt" min="0.01" step="0.01" placeholder="0.00"></div>
+      <div class="fm-group"><label>Category</label><select id="recCat">
+        <option>Bills</option><option>Entertainment</option><option>Rent</option><option>EMI</option><option>Other</option>
+      </select></div>
+      <div class="fm-group"><label>Frequency</label><select id="recFreq">
+        <option value="monthly">Monthly</option><option value="weekly">Weekly</option><option value="daily">Daily</option>
+      </select></div>
+      <div class="fm-group"><label>Next Due Date</label><input type="date" id="recNextDue"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeRecurringModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveRecurring()">ðŸ’¾ Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =========================================================
+//  EXPENSE TRACKER â€” All-in-one script
+//  No ES modules, no imports â€” works with file:// protocol
+// =========================================================
+
+const STORE = 'et_v4';
+let db = loadDB();
+let curUser = null;
+let charts = {};
+
+// ===== DATABASE =====
+function loadDB() {
+  try {
+    return JSON.parse(localStorage.getItem(STORE)) || freshDB();
+  } catch(e) { return freshDB(); }
+}
+function freshDB() {
+  return { users:[], expenses:[], members:[], groups:[], budgets:[], recurrings:[], settlements:[] };
+}
+function saveDB() { localStorage.setItem(STORE, JSON.stringify(db)); }
+
+// ===== UTILS =====
+function uid() { return crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2); }
+function today() { return new Date().toISOString().slice(0,10); }
+function thisMonth() { return new Date().toISOString().slice(0,7); }
+function hashPw(s) {
+  let h=0; for(let i=0;i<s.length;i++){h=(h<<5)-h+s.charCodeAt(i);h|=0;} return h.toString();
+}
+function fmt(n) { return 'â‚¹'+parseFloat(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function memberName(id) { const m=db.members.find(x=>x.id===id); return m?m.name:'Unknown'; }
+function groupName(id) { const g=db.groups.find(x=>x.id===id); return g?g.name:'Personal'; }
+
+// ===== AUTH =====
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('loginForm').classList.toggle('hidden', tab!=='login');
+  document.getElementById('registerForm').classList.toggle('hidden', tab!=='register');
+  document.getElementById('loginMsg').textContent='';
+  document.getElementById('regMsg').textContent='';
+}
+
+function togglePw(id, btn) {
+  const inp = document.getElementById(id);
+  inp.type = inp.type==='password'?'text':'password';
+  btn.textContent = inp.type==='password'?'ðŸ‘ï¸':'ðŸ™ˆ';
+}
+
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const pw = document.getElementById('loginPassword').value;
+  const msg = document.getElementById('loginMsg');
+  msg.textContent=''; msg.className='auth-msg';
+
+  if(!email||!pw){msg.textContent='Please fill all fields.';msg.className='auth-msg error';return;}
+
+  // Create demo user if not exists
+  if(email==='admin@tracker.com'&&pw==='password123') {
+    let u = db.users.find(x=>x.email===email);
+    if(!u) {
+      u = {id:uid(),name:'Demo Admin',email,pwHash:hashPw(pw),createdAt:today()};
+      db.users.push(u); saveDB();
+    }
+  }
+
+  const user = db.users.find(u=>u.email===email);
+  if(!user){msg.textContent='Email not found.';msg.className='auth-msg error';return;}
+  if(user.pwHash!==hashPw(pw)){msg.textContent='Incorrect password.';msg.className='auth-msg error';return;}
+
+  if(document.getElementById('rememberMe').checked) {
+    localStorage.setItem('et_session', email);
+  }
+  loginSuccess(user);
+}
+
+function doRegister() {
+  const name=document.getElementById('regName').value.trim();
+  const email=document.getElementById('regEmail').value.trim().toLowerCase();
+  const pw=document.getElementById('regPassword').value;
+  const pw2=document.getElementById('regConfirm').value;
+  const msg=document.getElementById('regMsg');
+  msg.textContent=''; msg.className='auth-msg';
+
+  if(!name||!email||!pw||!pw2){msg.textContent='All fields required.';msg.className='auth-msg error';return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg.textContent='Invalid email.';msg.className='auth-msg error';return;}
+  if(pw.length<6){msg.textContent='Password must be at least 6 characters.';msg.className='auth-msg error';return;}
+  if(pw!==pw2){msg.textContent='Passwords do not match.';msg.className='auth-msg error';return;}
+  if(db.users.find(u=>u.email===email)){msg.textContent='Email already registered.';msg.className='auth-msg error';return;}
+
+  const user={id:uid(),name,email,pwHash:hashPw(pw),createdAt:today()};
+  db.users.push(user); saveDB();
+  localStorage.setItem('et_session',email);
+  loginSuccess(user);
+}
+
+function loginSuccess(user) {
+  curUser = user;
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('userAvatar').textContent = user.name.charAt(0).toUpperCase();
+  document.getElementById('userNameDisp').textContent = user.name;
+  document.getElementById('userEmailDisp').textContent = user.email;
+  document.getElementById('settingsProfile').textContent = user.name + ' â€” ' + user.email;
+  // Set today's date on date fields
+  document.getElementById('expDate').value = today();
+  document.getElementById('settleDate').value = today();
+  document.getElementById('budgetMonth').value = thisMonth();
+  document.getElementById('recNextDue').value = today();
+  // Check recurring due
+  processRecurrings();
+  // Render dashboard
+  refreshDashboard();
+  goTo('dashboard');
+}
+
+function doLogout() {
+  if(!confirm('Logout?')) return;
+  curUser=null;
+  localStorage.removeItem('et_session');
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('authScreen').classList.remove('hidden');
+  document.getElementById('loginEmail').value='';
+  document.getElementById('loginPassword').value='';
+  document.getElementById('loginMsg').textContent='';
+}
+
+// ===== NAVIGATION =====
+const sectionTitles = {
+  dashboard:'ðŸ“Š Dashboard', transactions:'ðŸ’³ Transactions',
+  members:'ðŸ‘¤ Members', groups:'ðŸ‘¥ Groups & Splits',
+  budgets:'ðŸŽ¯ Budgets', reports:'ðŸ“ˆ Reports', settings:'âš™ï¸ Settings'
+};
+
+function goTo(sec) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+sec).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    n.classList.toggle('active', n.dataset.sec===sec);
+  });
+  document.getElementById('pageTitle').textContent = sectionTitles[sec]||sec;
+  if(document.getElementById('sidebar').classList.contains('open')) toggleSidebar();
+  // Load section data
+  if(sec==='transactions') { populateFilterDropdowns(); renderTxTable(); }
+  else if(sec==='members') renderMembers();
+  else if(sec==='groups') renderGroups();
+  else if(sec==='budgets') renderBudgets();
+  else if(sec==='reports') renderReports();
+  else if(sec==='dashboard') refreshDashboard();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+function toggleTheme() {
+  const html=document.documentElement;
+  const isDark=html.getAttribute('data-theme')==='dark';
+  const newTheme=isDark?'light':'dark';
+  html.setAttribute('data-theme',newTheme);
+  localStorage.setItem('et_theme',newTheme);
+}
+
+// ===== USERS DATA FILTER =====
+function myExpenses() { return db.expenses.filter(e=>e.userId===curUser.id); }
+function myMembers() { return db.members.filter(m=>m.userId===curUser.id); }
+function myGroups() { return db.groups.filter(g=>g.userId===curUser.id); }
+function myBudgets() { return db.budgets.filter(b=>b.userId===curUser.id); }
+function myRecurrings() { return db.recurrings.filter(r=>r.userId===curUser.id); }
+function mySettlements() { return db.settlements.filter(s=>s.userId===curUser.id); }
+
+// ===== DASHBOARD =====
+function refreshDashboard() {
+  if(!curUser) return;
+  const exps = myExpenses();
+  const total = exps.reduce((s,e)=>s+parseFloat(e.amount||0),0);
+  const todayExps = exps.filter(e=>e.date===today());
+  const todayTotal = todayExps.reduce((s,e)=>s+parseFloat(e.amount||0),0);
+
+  document.getElementById('d-total').textContent = fmt(total);
+  document.getElementById('d-total-sub').textContent = exps.length+' transactions';
+  document.getElementById('d-today').textContent = fmt(todayTotal);
+  document.getElementById('d-today-sub').textContent = todayExps.length+' today';
+
+  // Budget
+  const bObj = db.budgets.find(b=>b.userId===curUser.id&&b.month===thisMonth());
+  const budget = bObj ? parseFloat(bObj.amount) : 0;
+  document.getElementById('d-budget').textContent = budget ? fmt(budget) : 'Not set';
+  const remain = budget - total;
+  document.getElementById('d-remain').textContent = budget ? fmt(remain) : 'â€”';
+  document.getElementById('d-remain-sub').textContent = budget ? (remain>=0?'Available':'Over budget!') : 'Set a budget';
+  if(budget) {
+    const pct = Math.min(100,Math.round((total/budget)*100));
+    document.getElementById('d-budget-pct').textContent = pct+'% Used';
+    document.getElementById('d-budget-bar').style.width = pct+'%';
+    document.getElementById('d-budget-bar').style.background = pct>90?'linear-gradient(90deg,#ef4444,#f59e0b)':pct>70?'linear-gradient(90deg,#f59e0b,#eab308)':'linear-gradient(90deg,#10b981,#3b82f6)';
+    document.getElementById('d-budget-status').textContent = remain<0?'âš ï¸ Over budget by '+fmt(Math.abs(remain)):remain<=budget*0.1?'âš ï¸ Approaching budget limit':'âœ… Within budget';
+  }
+
+  // Top category
+  const catMap={};
+  exps.forEach(e=>{if(e.category)catMap[e.category]=(catMap[e.category]||0)+parseFloat(e.amount||0);});
+  const topCat=Object.entries(catMap).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('d-top-cat').textContent = topCat?topCat[0]:'â€”';
+  document.getElementById('d-top-cat-sub').textContent = topCat?fmt(topCat[1]):'No data';
+
+  // Top member
+  const memMap={};
+  exps.forEach(e=>{if(e.payerId)memMap[e.payerId]=(memMap[e.payerId]||0)+parseFloat(e.amount||0);});
+  const topMem=Object.entries(memMap).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('d-top-mem').textContent = topMem?memberName(topMem[0]):'â€”';
+  document.getElementById('d-top-mem-sub').textContent = topMem?fmt(topMem[1]):'No data';
+
+  // Recent transactions
+  const recent = [...exps].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+  const rDiv = document.getElementById('d-recent');
+  if(recent.length===0) {
+    rDiv.innerHTML='<p style="color:var(--text2);text-align:center;padding:1rem;">No expenses yet.</p>';
+  } else {
+    rDiv.innerHTML = recent.map(e=>`
+      <div class="recent-item">
+        <div class="recent-icon">${catIcon(e.category)}</div>
+        <div class="recent-desc">
+          <div class="recent-title">${e.description}</div>
+          <div class="recent-sub">${e.date} Â· ${e.category||'â€”'}</div>
+        </div>
+        <div class="recent-amt">${fmt(e.amount)}</div>
+      </div>`).join('');
+  }
+
+  // Insights
+  const insDiv = document.getElementById('d-insights');
+  const insights = generateInsights(exps, budget);
+  insDiv.innerHTML = insights.map(i=>`
+    <div class="insight-item">
+      <div class="insight-icon">${i.icon}</div>
+      <div class="insight-text">${i.text}</div>
+    </div>`).join('') || '<p style="color:var(--text2);font-size:.85rem;">Add more expenses to unlock insights.</p>';
+
+  // Charts
+  renderDashboardCharts(exps);
+}
+
+function catIcon(cat) {
+  const icons={Food:'ðŸ”',Groceries:'ðŸ›’',Rent:'ðŸ ',Travel:'âœˆï¸',Fuel:'â›½',Transport:'ðŸš•',
+    Shopping:'ðŸ›ï¸',Bills:'ðŸ“„',Entertainment:'ðŸŽ¬',Health:'ðŸ¥',Education:'ðŸ“š',
+    Investment:'ðŸ’¼',EMI:'ðŸ’³',Fitness:'ðŸ‹ï¸',PersonalCare:'ðŸ’‡',Electronics:'ðŸ’»',
+    Insurance:'ðŸ›¡ï¸',Gifts:'ðŸŽ',Pets:'ðŸ¾',Other:'ðŸ“¦'};
+  return icons[cat]||'ðŸ’°';
+}
+
+function generateInsights(exps, budget) {
+  const insights=[];
+  if(exps.length===0) return insights;
+
+  const total=exps.reduce((s,e)=>s+parseFloat(e.amount||0),0);
+  const catMap={};
+  exps.forEach(e=>{if(e.category)catMap[e.category]=(catMap[e.category]||0)+parseFloat(e.amount||0);});
+  const topCat=Object.entries(catMap).sort((a,b)=>b[1]-a[1])[0];
+  if(topCat) insights.push({icon:'ðŸ“Š',text:`You spend the most on <strong>${topCat[0]}</strong> (${fmt(topCat[1])})`});
+
+  const todayExps=exps.filter(e=>e.date===today());
+  if(todayExps.length>0) {
+    const tTotal=todayExps.reduce((s,e)=>s+parseFloat(e.amount||0),0);
+    insights.push({icon:'ðŸ“…',text:`Today you spent <strong>${fmt(tTotal)}</strong> across ${todayExps.length} transaction(s).`});
+  }
+
+  if(budget&&total>budget*0.8) {
+    insights.push({icon:'âš ï¸',text:`You've used <strong>${Math.round(total/budget*100)}%</strong> of your monthly budget!`});
+  }
+
+  const avg=total/exps.length;
+  insights.push({icon:'ðŸ“‰',text:`Average expense: <strong>${fmt(avg)}</strong>`});
+  return insights.slice(0,4);
+}
+
+function renderDashboardCharts(exps) {
+  // Trend chart â€” last 7 days
+  const days=[];
+  const daySums={};
+  for(let i=6;i>=0;i--) {
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const dk=d.toISOString().slice(0,10);
+    days.push(dk);
+    daySums[dk]=0;
+  }
+  exps.forEach(e=>{if(daySums[e.date]!==undefined)daySums[e.date]+=parseFloat(e.amount||0);});
+
+  destroyChart('trendChart');
+  const tc=document.getElementById('trendChart').getContext('2d');
+  charts.trend=new Chart(tc,{
+    type:'line',
+    data:{
+      labels:days.map(d=>d.slice(5)),
+      datasets:[{label:'Spending',data:days.map(d=>daySums[d]),borderColor:'#3b82f6',backgroundColor:'rgba(59,130,246,.12)',tension:.4,fill:true,pointRadius:4,pointBackgroundColor:'#3b82f6'}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'â‚¹'+v}}}}
+  });
+
+  // Category chart
+  const catMap={};
+  exps.forEach(e=>{if(e.category)catMap[e.category]=(catMap[e.category]||0)+parseFloat(e.amount||0);});
+  const catLabels=Object.keys(catMap);
+  const catData=Object.values(catMap);
+  const colors=['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#ec4899','#f97316','#84cc16','#6366f1'];
+
+  destroyChart('categoryChart');
+  if(catLabels.length>0) {
+    const cc=document.getElementById('categoryChart').getContext('2d');
+    charts.category=new Chart(cc,{
+      type:'doughnut',
+      data:{labels:catLabels,datasets:[{data:catData,backgroundColor:colors.slice(0,catLabels.length),borderWidth:2,borderColor:'var(--card)'}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:11},boxWidth:12}}}}
+    });
+  }
+}
+
+function destroyChart(id) {
+  if(charts[id]) { charts[id].destroy(); delete charts[id]; }
+}
+
+// ===== EXPENSE MODAL =====
+function openExpModal(editId=null) {
+  document.getElementById('expEditId').value='';
+  document.getElementById('expDesc').value='';
+  document.getElementById('expAmt').value='';
+  document.getElementById('expCat').value='';
+  document.getElementById('expDate').value=today();
+  document.getElementById('expModalTitle').textContent='âž• Add Expense';
+
+  if(editId) {
+    const e=db.expenses.find(x=>x.id===editId);
+    if(e) {
+      document.getElementById('expModalTitle').textContent='âœï¸ Edit Expense';
+      document.getElementById('expEditId').value=e.id;
+      document.getElementById('expDesc').value=e.description;
+      document.getElementById('expAmt').value=e.amount;
+      document.getElementById('expCat').value=e.category;
+      document.getElementById('expDate').value=e.date;
+    }
+  }
+  document.getElementById('expModal').classList.remove('hidden');
+}
+
+function closeExpModal() { document.getElementById('expModal').classList.add('hidden'); }
+
+function saveExpense() {
+  const id=document.getElementById('expEditId').value;
+  const desc=document.getElementById('expDesc').value.trim();
+  const amt=parseFloat(document.getElementById('expAmt').value);
+  const cat=document.getElementById('expCat').value;
+  const date=document.getElementById('expDate').value;
+
+  if(!desc){alert('Description is required.');return;}
+  if(!amt||amt<=0){alert('Enter a valid amount.');return;}
+  if(!cat){alert('Select a category.');return;}
+  if(!date){alert('Select a date.');return;}
+
+  const exp={
+    id: id||uid(),
+    userId: curUser.id,
+    description: desc,
+    amount: amt,
+    category: cat,
+    date,
+    createdAt: new Date().toISOString()
+  };
+
+  if(id) {
+    const idx=db.expenses.findIndex(e=>e.id===id);
+    if(idx>-1) db.expenses[idx]=exp;
+  } else {
+    db.expenses.push(exp);
+  }
+  saveDB();
+  closeExpModal();
+  refreshDashboard();
+  if(document.getElementById('sec-transactions').classList.contains('active')) {
+    populateFilterDropdowns(); renderTxTable();
+  }
+}
+
+function deleteExpense(id) {
+  if(!confirm('Delete this expense?')) return;
+  db.expenses=db.expenses.filter(e=>e.id!==id);
+  saveDB();
+  refreshDashboard();
+  renderTxTable();
+}
+
+// ===== TRANSACTION TABLE =====
+function populateFilterDropdowns() {
+  const exps=myExpenses();
+  const groups=myGroups();
+  const members=myMembers();
+
+  const fg=document.getElementById('f-group');
+  fg.innerHTML='<option value="">All Groups</option>';
+  groups.forEach(g=>{const o=document.createElement('option');o.value=g.id;o.textContent=g.name;fg.appendChild(o);});
+
+  const fm=document.getElementById('f-member');
+  fm.innerHTML='<option value="">All Members</option>';
+  members.forEach(m=>{const o=document.createElement('option');o.value=m.id;o.textContent=m.name;fm.appendChild(o);});
+}
+
+function getFilteredTx() {
+  let exps=myExpenses();
+  const search=(document.getElementById('f-search')?.value||'').trim().toLowerCase();
+  const cat=document.getElementById('f-cat')?.value||'';
+  const grp=document.getElementById('f-group')?.value||'';
+  const mem=document.getElementById('f-member')?.value||'';
+  const from=document.getElementById('f-from')?.value||'';
+  const to=document.getElementById('f-to')?.value||'';
+  const sort=document.getElementById('f-sort')?.value||'date-desc';
+
+  if(search) exps=exps.filter(e=>e.description?.toLowerCase().includes(search)||e.category?.toLowerCase().includes(search)||(e.amount+'').includes(search));
+  if(cat) exps=exps.filter(e=>e.category===cat);
+  if(grp) exps=exps.filter(e=>e.groupId===grp);
+  if(mem) exps=exps.filter(e=>e.payerId===mem);
+  if(from) exps=exps.filter(e=>e.date>=from);
+  if(to) exps=exps.filter(e=>e.date<=to);
+
+  const [field,dir]=sort.split('-');
+  exps.sort((a,b)=>{
+    let va,vb;
+    if(field==='amount'){va=parseFloat(a.amount);vb=parseFloat(b.amount);}
+    else{va=a.date;vb=b.date;}
+    if(va<vb) return dir==='asc'?-1:1;
+    if(va>vb) return dir==='asc'?1:-1;
+    return 0;
+  });
+  return exps;
+}
+
+function renderTxTable() {
+  const exps=getFilteredTx();
+  const tbody=document.getElementById('txBody');
+  document.getElementById('tx-count').textContent=exps.length+' transaction(s) shown';
+
+  if(exps.length===0) {
+    tbody.innerHTML='<tr class="empty-row"><td colspan="7">No transactions found.</td></tr>';
+    return;
+  }
+  tbody.innerHTML=exps.map(e=>`
+    <tr>
+      <td>${e.date}</td>
+      <td><strong>${e.description}</strong>${e.notes?`<br><small style="color:var(--text2)">${e.notes}</small>`:''}</td>
+      <td><span class="badge badge-blue">${e.category||'â€”'}</span></td>
+      <td>${e.groupId?groupName(e.groupId):'Personal'}</td>
+      <td>${e.payerId?memberName(e.payerId):'â€”'}</td>
+      <td><strong style="color:var(--red)">${fmt(e.amount)}</strong></td>
+      <td style="display:flex;gap:.4rem;flex-wrap:wrap;">
+        <button class="btn btn-sm btn-secondary" onclick="openExpModal('${e.id}')">âœï¸ Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteExpense('${e.id}')">ðŸ—‘ï¸</button>
+      </td>
+    </tr>`).join('');
+}
+
+function clearFilters() {
+  ['f-search','f-from','f-to'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  ['f-cat','f-group','f-member','f-sort'].forEach(id=>{const el=document.getElementById(id);if(el)el.selectedIndex=0;});
+  renderTxTable();
+}
+
+function exportCSV(all=false) {
+  const exps=all?myExpenses():getFilteredTx();
+  if(exps.length===0){alert('No data to export.');return;}
+  const header=['Date','Description','Category','Group','Paid By','Amount','Pay Method','Notes'];
+  const rows=exps.map(e=>[e.date,e.description,e.category,e.groupId?groupName(e.groupId):'Personal',e.payerId?memberName(e.payerId):'â€”',e.amount,e.payMethod||'',e.notes||'']);
+  const csv=[header,...rows].map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`expenses_${today()}.csv`;
+  a.click();
+}
+
+// ===== MEMBERS =====
+function openMemberModal(editId=null) {
+  document.getElementById('memberEditId').value='';
+  document.getElementById('memberName').value='';
+  document.getElementById('memberEmail').value='';
+  document.getElementById('memberPhone').value='';
+  document.getElementById('memberModalTitle').textContent='ðŸ‘¤ Add Member';
+  if(editId) {
+    const m=db.members.find(x=>x.id===editId);
+    if(m){
+      document.getElementById('memberModalTitle').textContent='âœï¸ Edit Member';
+      document.getElementById('memberEditId').value=m.id;
+      document.getElementById('memberName').value=m.name;
+      document.getElementById('memberEmail').value=m.email||'';
+      document.getElementById('memberPhone').value=m.phone||'';
+    }
+  }
+  document.getElementById('memberModal').classList.remove('hidden');
+}
+function closeMemberModal(){document.getElementById('memberModal').classList.add('hidden');}
+
+function saveMember() {
+  const id=document.getElementById('memberEditId').value;
+  const name=document.getElementById('memberName').value.trim();
+  const email=document.getElementById('memberEmail').value.trim();
+  const phone=document.getElementById('memberPhone').value.trim();
+  if(!name){alert('Name is required.');return;}
+
+  const member={id:id||uid(),userId:curUser.id,name,email,phone,createdAt:today()};
+  if(id){const idx=db.members.findIndex(m=>m.id===id);if(idx>-1)db.members[idx]=member;}
+  else db.members.push(member);
+  saveDB();
+  closeMemberModal();
+  renderMembers();
+  refreshDashboard();
+}
+
+function deleteMember(id) {
+  if(!confirm('Delete member? This will remove them from groups and affect balances.')) return;
+  db.members=db.members.filter(m=>m.id!==id);
+  db.groups.forEach(g=>{if(g.memberIds)g.memberIds=g.memberIds.filter(mid=>mid!==id);});
+  saveDB();
+  renderMembers();
+  renderGroups();
+  refreshDashboard();
+}
+
+function getMemberBalance(memberId) {
+  const exps=myExpenses();
+  let balance=0;
+  exps.forEach(e=>{
+    const amt=parseFloat(e.amount||0);
+    if(e.payerId===memberId) balance+=amt; // paid
+    if(e.splitData){
+      if(e.splitData.type==='equal'&&e.splitData.members?.includes(memberId)) balance-=e.splitData.share||0;
+      if(e.splitData.type==='custom') {
+        const row=e.splitData.members?.find(r=>r.memberId===memberId);
+        if(row) balance-=parseFloat(row.amount||0);
+      }
+    }
+  });
+  // settlements
+  mySettlements().forEach(s=>{
+    if(s.payerId===memberId) balance+=parseFloat(s.amount||0);
+    if(s.receiverId===memberId) balance-=parseFloat(s.amount||0);
+  });
+  return balance;
+}
+
+function renderMembers() {
+  const members=myMembers();
+  const grid=document.getElementById('membersGrid');
+  const empty=document.getElementById('membersEmpty');
+  grid.innerHTML='';
+  if(members.length===0){empty.classList.remove('hidden');return;}
+  empty.classList.add('hidden');
+  members.forEach(m=>{
+    const bal=getMemberBalance(m.id);
+    const card=document.createElement('div');
+    card.className='item-card';
+    card.innerHTML=`
+      <div class="item-card-header">
+        <div style="display:flex;align-items:center;gap:.6rem;">
+          <div class="user-avatar" style="width:40px;height:40px;font-size:1rem;">${m.name.charAt(0).toUpperCase()}</div>
+          <div class="item-card-name">${m.name}</div>
+        </div>
+        <div class="item-card-actions">
+          <button class="btn btn-sm btn-secondary" onclick="openMemberModal('${m.id}')">âœï¸</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteMember('${m.id}')">ðŸ—‘ï¸</button>
+        </div>
+      </div>
+      ${m.email?`<div class="item-card-meta">ðŸ“§ ${m.email}</div>`:''}
+      ${m.phone?`<div class="item-card-meta">ðŸ“± ${m.phone}</div>`:''}
+      <div style="margin-top:.6rem;padding:.5rem;border-radius:8px;background:var(--bg);text-align:center;">
+        <div style="font-size:.75rem;color:var(--text2);text-transform:uppercase;font-weight:600;">Net Balance</div>
+        <div style="font-size:1.1rem;font-weight:800;color:${bal>0?'var(--green)':bal<0?'var(--red)':'var(--text2)'};">${fmt(Math.abs(bal))}</div>
+        <div style="font-size:.75rem;color:var(--text2);">${bal>0?'to receive':bal<0?'owes':'settled'}</div>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+// ===== GROUPS =====
+function openGroupModal(editId=null) {
+  document.getElementById('groupEditId').value='';
+  document.getElementById('groupName').value='';
+  document.getElementById('groupCat').value='Hostel';
+  document.getElementById('groupDesc').value='';
+  document.getElementById('groupModalTitle').textContent='ðŸ‘¥ Create Group';
+
+  // Member checkboxes
+  const container=document.getElementById('groupMemberCheckboxes');
+  const members=myMembers();
+  container.innerHTML='';
+  if(members.length===0){
+    container.innerHTML='<p style="color:var(--text2);font-size:.82rem;">Add members first.</p>';
+  } else {
+    members.forEach(m=>{
+      const label=document.createElement('label');
+      label.style.cssText='display:flex;align-items:center;gap:.5rem;padding:.35rem;cursor:pointer;';
+      label.innerHTML=`<input type="checkbox" data-mid="${m.id}"> ${m.name}`;
+      container.appendChild(label);
+    });
+  }
+
+  if(editId) {
+    const g=db.groups.find(x=>x.id===editId);
+    if(g){
+      document.getElementById('groupModalTitle').textContent='âœï¸ Edit Group';
+      document.getElementById('groupEditId').value=g.id;
+      document.getElementById('groupName').value=g.name;
+      document.getElementById('groupCat').value=g.category||'Hostel';
+      document.getElementById('groupDesc').value=g.description||'';
+      g.memberIds?.forEach(mid=>{
+        const cb=container.querySelector(`input[data-mid="${mid}"]`);
+        if(cb) cb.checked=true;
+      });
+    }
+  }
+  document.getElementById('groupModal').classList.remove('hidden');
+}
+function closeGroupModal(){document.getElementById('groupModal').classList.add('hidden');}
+
+function saveGroup() {
+  const id=document.getElementById('groupEditId').value;
+  const name=document.getElementById('groupName').value.trim();
+  const category=document.getElementById('groupCat').value;
+  const description=document.getElementById('groupDesc').value.trim();
+  if(!name){alert('Group name required.');return;}
+
+  const memberIds=[...document.querySelectorAll('#groupMemberCheckboxes input:checked')].map(c=>c.dataset.mid);
+  const group={id:id||uid(),userId:curUser.id,name,category,description,memberIds,createdAt:today()};
+  if(id){const idx=db.groups.findIndex(g=>g.id===id);if(idx>-1)db.groups[idx]=group;}
+  else db.groups.push(group);
+  saveDB();
+  closeGroupModal();
+  renderGroups();
+  refreshDashboard();
+}
+
+function deleteGroup(id) {
+  if(!confirm('Delete group? Expenses linked to this group will become personal.')) return;
+  db.groups=db.groups.filter(g=>g.id!==id);
+  db.expenses.forEach(e=>{if(e.groupId===id)e.groupId=null;});
+  saveDB();
+  renderGroups();
+  refreshDashboard();
+}
+
+function renderGroups() {
+  const groups=myGroups();
+  const grid=document.getElementById('groupsGrid');
+  const empty=document.getElementById('groupsEmpty');
+  grid.innerHTML='';
+  if(groups.length===0){empty.classList.remove('hidden');grid.innerHTML='';return;}
+  empty.classList.add('hidden');
+
+  groups.forEach(g=>{
+    const members=myMembers().filter(m=>g.memberIds?.includes(m.id));
+    const exps=myExpenses().filter(e=>e.groupId===g.id);
+    const total=exps.reduce((s,e)=>s+parseFloat(e.amount||0),0);
+    const card=document.createElement('div');
+    card.className='item-card';
+    card.innerHTML=`
+      <div class="item-card-header">
+        <div>
+          <div class="item-card-name">ðŸ‘¥ ${g.name}</div>
+          <div class="item-card-meta">${g.category} Â· ${exps.length} expenses</div>
+        </div>
+        <div class="item-card-actions">
+          <button class="btn btn-sm btn-secondary" onclick="openGroupModal('${g.id}')">âœï¸</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteGroup('${g.id}')">ðŸ—‘ï¸</button>
+        </div>
+      </div>
+      <div style="margin:.5rem 0;font-size:.82rem;color:var(--text2);">
+        Members: ${members.length>0?members.map(m=>m.name).join(', '):'None assigned'}
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:.5rem;background:var(--bg);border-radius:8px;margin-top:.5rem;">
+        <div style="text-align:center;"><div style="font-size:.7rem;color:var(--text2);">Total Spent</div><div style="font-weight:700;color:var(--red);">${fmt(total)}</div></div>
+        <div style="text-align:center;"><div style="font-size:.7rem;color:var(--text2);">Members</div><div style="font-weight:700;">${members.length}</div></div>
+        <div style="text-align:center;"><div style="font-size:.7rem;color:var(--text2);">Txns</div><div style="font-weight:700;">${exps.length}</div></div>
+      </div>`;
+    grid.appendChild(card);
+  });
+
+  // Settlements
+  const sDiv=document.getElementById('settlementList');
+  const settlements=mySettlements();
+  if(settlements.length===0){sDiv.innerHTML='<p style="color:var(--text2);font-size:.85rem;">No settlements recorded yet.</p>';return;}
+  sDiv.innerHTML=settlements.map(s=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:.6rem 0;border-bottom:1px solid var(--border);">
+      <div>
+        <strong>${memberName(s.payerId)}</strong> â†’ <strong>${memberName(s.receiverId)}</strong>
+        <div style="color:var(--text2);font-size:.78rem;">${s.date}${s.note?' Â· '+s.note:''}</div>
+      </div>
+      <div style="color:var(--green);font-weight:700;">${fmt(s.amount)}</div>
+    </div>`).join('');
+}
+
+// ===== SETTLE =====
+function openSettleModal() {
+  const members=myMembers();
+  if(members.length<2){alert('Add at least 2 members first.');return;}
+  const popSel=(id)=>{
+    const sel=document.getElementById(id);
+    sel.innerHTML='';
+    members.forEach(m=>{const o=document.createElement('option');o.value=m.id;o.textContent=m.name;sel.appendChild(o);});
+  };
+  popSel('settlePayer'); popSel('settleReceiver');
+  document.getElementById('settleAmt').value='';
+  document.getElementById('settleNote').value='';
+  document.getElementById('settleDate').value=today();
+  document.getElementById('settleModal').classList.remove('hidden');
+}
+function closeSettleModal(){document.getElementById('settleModal').classList.add('hidden');}
+
+function saveSettlement() {
+  const payerId=document.getElementById('settlePayer').value;
+  const receiverId=document.getElementById('settleReceiver').value;
+  const amount=parseFloat(document.getElementById('settleAmt').value);
+  const note=document.getElementById('settleNote').value.trim();
+  const date=document.getElementById('settleDate').value;
+  if(!payerId||!receiverId){alert('Select payer and receiver.');return;}
+  if(payerId===receiverId){alert('Payer and receiver cannot be the same.');return;}
+  if(!amount||amount<=0){alert('Enter valid amount.');return;}
+
+  db.settlements.push({id:uid(),userId:curUser.id,payerId,receiverId,amount,note,date,createdAt:new Date().toISOString()});
+  saveDB();
+  closeSettleModal();
+  renderGroups();
+  renderMembers();
+  refreshDashboard();
+}
+
+// ===== BUDGETS =====
+function openBudgetModal(){document.getElementById('budgetMonth').value=thisMonth();document.getElementById('budgetAmt').value='';document.getElementById('budgetModal').classList.remove('hidden');}
+function closeBudgetModal(){document.getElementById('budgetModal').classList.add('hidden');}
+
+function saveBudget() {
+  const month=document.getElementById('budgetMonth').value;
+  const amount=parseFloat(document.getElementById('budgetAmt').value);
+  if(!month){alert('Select a month.');return;}
+  if(!amount||amount<=0){alert('Enter a valid budget amount.');return;}
+  const idx=db.budgets.findIndex(b=>b.userId===curUser.id&&b.month===month);
+  const obj={id:idx>-1?db.budgets[idx].id:uid(),userId:curUser.id,month,amount};
+  if(idx>-1)db.budgets[idx]=obj;else db.budgets.push(obj);
+  saveDB();
+  closeBudgetModal();
+  renderBudgets();
+  refreshDashboard();
+}
+
+function renderBudgets() {
+  const budgets=myBudgets();
+  const div=document.getElementById('budgetsList');
+  if(budgets.length===0){div.innerHTML='<p style="color:var(--text2);font-size:.85rem;">No budgets set yet.</p>';return;}
+  div.innerHTML=budgets.map(b=>{
+    const spent=myExpenses().filter(e=>e.date.startsWith(b.month)).reduce((s,e)=>s+parseFloat(e.amount||0),0);
+    const pct=Math.min(100,Math.round(spent/b.amount*100));
+    return `<div style="margin-bottom:1rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem;">
+        <strong>${b.month}</strong>
+        <span class="badge ${pct>90?'badge-red':pct>70?'badge-yellow':'badge-green'}">${pct}% Used</span>
+      </div>
+      <div class="budget-bar-wrap"><div class="budget-bar-fill" style="width:${pct}%;background:${pct>90?'var(--red)':pct>70?'var(--yellow)':'var(--green)'}"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--text2);margin-top:.3rem;">
+        <span>Spent: ${fmt(spent)}</span><span>Budget: ${fmt(b.amount)}</span><span>Remaining: ${fmt(b.amount-spent)}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Recurring
+  const recs=myRecurrings();
+  const rDiv=document.getElementById('recurringList');
+  if(recs.length===0){rDiv.innerHTML='<p style="color:var(--text2);font-size:.85rem;">No recurring expenses.</p>';return;}
+  rDiv.innerHTML=recs.map(r=>`
+    <div class="budget-row">
+      <div>
+        <div style="font-weight:600;">${r.title}</div>
+        <div style="font-size:.78rem;color:var(--text2);">${r.frequency} Â· Next: ${r.nextDue} Â· ${r.category}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:.5rem;">
+        <span style="font-weight:700;color:var(--red);">${fmt(r.amount)}</span>
+        <button class="btn btn-sm btn-danger" onclick="deleteRecurring('${r.id}')">ðŸ—‘ï¸</button>
+      </div>
+    </div>`).join('');
+}
+
+function openRecurringModal(){document.getElementById('recTitle').value='';document.getElementById('recAmt').value='';document.getElementById('recNextDue').value=today();document.getElementById('recurringModal').classList.remove('hidden');}
+function closeRecurringModal(){document.getElementById('recurringModal').classList.add('hidden');}
+
+function saveRecurring() {
+  const title=document.getElementById('recTitle').value.trim();
+  const amount=parseFloat(document.getElementById('recAmt').value);
+  const category=document.getElementById('recCat').value;
+  const frequency=document.getElementById('recFreq').value;
+  const nextDue=document.getElementById('recNextDue').value;
+  if(!title){alert('Title required.');return;}
+  if(!amount||amount<=0){alert('Enter valid amount.');return;}
+  if(!nextDue){alert('Select next due date.');return;}
+  db.recurrings.push({id:uid(),userId:curUser.id,title,amount,category,frequency,nextDue});
+  saveDB();
+  closeRecurringModal();
+  renderBudgets();
+}
+
+function deleteRecurring(id) {
+  if(!confirm('Delete recurring expense?')) return;
+  db.recurrings=db.recurrings.filter(r=>r.id!==id);
+  saveDB();
+  renderBudgets();
+}
+
+function processRecurrings() {
+  const recs=myRecurrings();
+  const td=today();
+  let changed=false;
+  recs.forEach(r=>{
+    if(r.nextDue<=td) {
+      db.expenses.push({id:uid(),userId:curUser.id,description:r.title+' (Auto)',amount:r.amount,category:r.category,date:r.nextDue,payerId:null,groupId:null,splitType:'none',splitData:null,payMethod:'Auto',notes:'Auto-generated recurring',createdAt:new Date().toISOString()});
+      // Advance nextDue
+      const nd=new Date(r.nextDue);
+      if(r.frequency==='daily') nd.setDate(nd.getDate()+1);
+      else if(r.frequency==='weekly') nd.setDate(nd.getDate()+7);
+      else nd.setMonth(nd.getMonth()+1);
+      r.nextDue=nd.toISOString().slice(0,10);
+      changed=true;
+    }
+  });
+  if(changed) saveDB();
+}
+
+// ===== REPORTS =====
+function renderReports() {
+  if(!curUser) return;
+  const period=document.getElementById('reportPeriod').value;
+  const now=new Date();
+  let cutoff=null;
+  if(period==='month') cutoff=thisMonth();
+  else if(period==='3months'){const d=new Date();d.setMonth(d.getMonth()-3);cutoff=d.toISOString().slice(0,7);}
+  else if(period==='year') cutoff=now.getFullYear()+'-01';
+
+  let exps=myExpenses();
+  if(cutoff) exps=exps.filter(e=>e.date.slice(0,7)>=cutoff);
+
+  const total=exps.reduce((s,e)=>s+parseFloat(e.amount||0),0);
+  const stats=document.getElementById('reportStats');
+  stats.innerHTML=`
+    <div class="stat-card stat-blue"><div class="stat-label">Total Expenses</div><div class="stat-value">${fmt(total)}</div><div class="stat-sub">${exps.length} transactions</div></div>
+    <div class="stat-card stat-green"><div class="stat-label">Average per Txn</div><div class="stat-value">${exps.length?fmt(total/exps.length):'â‚¹0'}</div></div>
+    <div class="stat-card stat-purple"><div class="stat-label">Days with Spending</div><div class="stat-value">${new Set(exps.map(e=>e.date)).size}</div></div>
+    <div class="stat-card stat-red"><div class="stat-label">Largest Expense</div><div class="stat-value">${exps.length?fmt(Math.max(...exps.map(e=>parseFloat(e.amount||0)))):'â‚¹0'}</div></div>`;
+
+  // Category chart
+  const catMap={};
+  exps.forEach(e=>{if(e.category)catMap[e.category]=(catMap[e.category]||0)+parseFloat(e.amount||0);});
+  const catLabels=Object.keys(catMap);
+  const catData=catLabels.map(k=>catMap[k]);
+  const colors=['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#ec4899','#f97316','#84cc16','#6366f1'];
+  destroyChart('reportCatChart');
+  if(catLabels.length>0){
+    const ctx=document.getElementById('reportCatChart').getContext('2d');
+    charts.reportCat=new Chart(ctx,{type:'bar',data:{labels:catLabels,datasets:[{label:'Amount',data:catData,backgroundColor:colors}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'â‚¹'+v}}}}});
+  }
+
+  // Member chart
+  const memMap={};
+  exps.forEach(e=>{if(e.payerId){const n=memberName(e.payerId);memMap[n]=(memMap[n]||0)+parseFloat(e.amount||0);}});
+  const memLabels=Object.keys(memMap);
+  const memData=memLabels.map(k=>memMap[k]);
+  destroyChart('reportMemChart');
+  if(memLabels.length>0){
+    const ctx2=document.getElementById('reportMemChart').getContext('2d');
+    charts.reportMem=new Chart(ctx2,{type:'bar',data:{labels:memLabels,datasets:[{label:'Amount',data:memData,backgroundColor:'#8b5cf6'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'â‚¹'+v}}}}});
+  }
+
+  // Category table
+  const tbody=document.getElementById('reportCatTable');
+  tbody.innerHTML=Object.entries(catMap).sort((a,b)=>b[1]-a[1]).map(([cat,amt])=>`<tr><td><span class="badge badge-blue">${cat}</span></td><td><strong>${fmt(amt)}</strong></td><td>${total?Math.round(amt/total*100):0}%</td><td>${exps.filter(e=>e.category===cat).length}</td></tr>`).join('');
+  if(tbody.innerHTML==='') tbody.innerHTML='<tr class="empty-row"><td colspan="4">No data for selected period.</td></tr>';
+}
+
+// ===== SETTINGS =====
+function clearAllData() {
+  if(!confirm('Delete ALL your data? This cannot be undone!')) return;
+  if(!confirm('Are you absolutely sure?')) return;
+  db.expenses=db.expenses.filter(e=>e.userId!==curUser.id);
+  db.members=db.members.filter(m=>m.userId!==curUser.id);
+  db.groups=db.groups.filter(g=>g.userId!==curUser.id);
+  db.budgets=db.budgets.filter(b=>b.userId!==curUser.id);
+  db.recurrings=db.recurrings.filter(r=>r.userId!==curUser.id);
+  db.settlements=db.settlements.filter(s=>s.userId!==curUser.id);
+  saveDB();
+  refreshDashboard();
+  alert('All data cleared successfully.');
+}
+
+// ===== INIT =====
+(function init() {
+  // Force light theme always on startup, clear old dark setting
+  localStorage.setItem('et_theme','light');
+  document.documentElement.setAttribute('data-theme','light');
+
+  // Auto-login
+  const sess=localStorage.getItem('et_session');
+  if(sess){
+    const user=db.users.find(u=>u.email===sess);
+    if(user){loginSuccess(user);return;}
+  }
+
+  // Create demo account if first time
+  if(!db.users.find(u=>u.email==='admin@tracker.com')) {
+    db.users.push({id:uid(),name:'Demo Admin',email:'admin@tracker.com',pwHash:hashPw('password123'),createdAt:today()});
+    saveDB();
+  }
+})();
+</script>
+</body>
+</html>
+
